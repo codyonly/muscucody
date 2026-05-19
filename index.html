@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Programme Musculation — Recompo</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --surface: #141418;
+    --surface2: #1c1c22;
+    --border: #2a2a35;
+    --accent: #ff3d5a;
+    --accent2: #ff8c42;
+    --accent3: #3dffa0;
+    --blue: #4d7cff;
+    --text: #f0f0f5;
+    --muted: #7a7a90;
+    --tag-bg: #1e1e2a;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    padding: 60px 40px 50px;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 60% 40%, rgba(255,61,90,.13) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 40% at 10% 80%, rgba(77,124,255,.1) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .18em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 8vw, 96px);
+    line-height: .95;
+    letter-spacing: .02em;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .hero-title span { color: var(--accent); }
+  .hero-sub {
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 300;
+    margin-bottom: 32px;
+    max-width: 500px;
+  }
+  .badges {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 32px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    border: 1px solid;
+  }
+  .badge-red   { color: var(--accent);  border-color: rgba(255,61,90,.4);  background: rgba(255,61,90,.08); }
+  .badge-blue  { color: var(--blue);    border-color: rgba(77,124,255,.4); background: rgba(77,124,255,.08); }
+  .badge-green { color: var(--accent3); border-color: rgba(61,255,160,.4); background: rgba(61,255,160,.08); }
+  .badge-orange{ color: var(--accent2); border-color: rgba(255,140,66,.4); background: rgba(255,140,66,.08); }
+
+  .hero-meta {
+    display: flex; gap: 32px; flex-wrap: wrap;
+  }
+  .meta-item { display: flex; flex-direction: column; gap: 2px; }
+  .meta-val  { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--text); line-height:1; }
+  .meta-lbl  { font-size: 11px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex; gap: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    overflow-x: auto;
+    background: var(--surface);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .tab {
+    padding: 16px 22px;
+    font-size: 12px; font-weight: 600;
+    letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all .2s;
+    background: none; border-top: none; border-left: none; border-right: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── CONTENT ── */
+  .content { padding: 40px; max-width: 1100px; }
+  .day-panel { display: none; }
+  .day-panel.active { display: block; }
+
+  .day-header {
+    display: flex; align-items: baseline; gap: 16px;
+    margin-bottom: 28px;
+  }
+  .day-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px; line-height: 1;
+    color: var(--accent);
+    opacity: .18;
+  }
+  .day-info { flex: 1; }
+  .day-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px; letter-spacing: .04em;
+    color: var(--text); line-height: 1;
+  }
+  .day-subtitle {
+    font-size: 12px; color: var(--muted);
+    letter-spacing: .1em; text-transform: uppercase;
+    font-weight: 500; margin-top: 4px;
+  }
+
+  /* ── EXERCISE GRID ── */
+  .ex-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 16px;
+  }
+
+  .ex-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color .2s, transform .2s;
+    cursor: default;
+  }
+  .ex-card:hover {
+    border-color: rgba(255,61,90,.35);
+    transform: translateY(-2px);
+  }
+
+  .ex-img-wrap {
+    position: relative;
+    width: 100%;
+    height: 190px;
+    overflow: hidden;
+    background: var(--surface2);
+  }
+  .ex-img-wrap img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform .4s ease;
+    filter: brightness(.92) saturate(1.1);
+  }
+  .ex-card:hover .ex-img-wrap img { transform: scale(1.04); }
+  .ex-num-badge {
+    position: absolute; top: 10px; left: 10px;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ex-img-fallback {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 8px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .ex-img-fallback svg { opacity: .3; }
+
+  .ex-body { padding: 14px 16px 16px; }
+  .ex-name {
+    font-size: 14px; font-weight: 700;
+    color: var(--text); margin-bottom: 6px;
+    line-height: 1.3;
+  }
+  .ex-sets {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--accent2);
+    margin-bottom: 10px;
+  }
+  .ex-keyword {
+    font-size: 11px; color: var(--muted);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .ex-keyword::before { content: '🔍'; font-size: 10px; }
+
+  /* ── INFO PANELS (cardio, règles, progression) ── */
+  .info-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+    margin-bottom: 28px;
+  }
+  @media (max-width: 640px) { .info-grid { grid-template-columns: 1fr; } }
+
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .info-card-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px; letter-spacing: .06em;
+    color: var(--accent); margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .info-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .info-list li {
+    font-size: 13px; color: var(--muted);
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .info-list li::before { content: '—'; color: var(--accent); flex-shrink: 0; }
+
+  .prog-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    margin-bottom: 28px;
+  }
+  @media (max-width: 520px) { .prog-grid { grid-template-columns: 1fr; } }
+  .prog-card {
+    border-radius: 12px; padding: 22px 18px;
+    text-align: center; border: 1px solid;
+  }
+  .prog-card.green { background: rgba(61,255,160,.07); border-color: rgba(61,255,160,.25); }
+  .prog-card.orange{ background: rgba(255,140,66,.07); border-color: rgba(255,140,66,.25); }
+  .prog-card.blue  { background: rgba(77,124,255,.07); border-color: rgba(77,124,255,.25); }
+  .prog-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px; line-height: 1.1; margin-bottom: 6px;
+  }
+  .prog-card.green  .prog-val  { color: var(--accent3); }
+  .prog-card.orange .prog-val  { color: var(--accent2); }
+  .prog-card.blue   .prog-val  { color: var(--blue); }
+  .prog-desc { font-size: 11px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+
+  /* ── SUIVI ── */
+  .suivi-table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+  .suivi-table {
+    width: 100%; border-collapse: collapse;
+    font-size: 12px;
+  }
+  .suivi-table th {
+    background: var(--surface2);
+    padding: 12px 14px;
+    text-align: left; font-size: 10px;
+    letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .suivi-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .suivi-table tr:last-child td { border-bottom: none; }
+  .suivi-table tr:nth-child(even) td { background: rgba(255,255,255,.015); }
+
+  /* ── FOOTER ── */
+  .footer {
+    padding: 32px 40px;
+    border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--muted);
+    display: flex; gap: 16px; flex-wrap: wrap;
+    justify-content: space-between; align-items: center;
+  }
+
+  /* ── PRINT ── */
+  @media print {
+    body { background: #fff; color: #111; }
+    .tabs { display: none; }
+    .day-panel { display: block !important; page-break-after: always; }
+    .hero { background: #fff; border-bottom: 2px solid #ff3d5a; }
+    .hero::before { display: none; }
+    .hero-title { color: #111; }
+    .hero-title span { color: #ff3d5a; }
+    .ex-card { background: #f8f8f8; border: 1px solid #ddd; break-inside: avoid; }
+    .ex-img-wrap img { filter: none; }
+    .content { padding: 20px; }
+    .info-card { background: #f8f8f8; border: 1px solid #ddd; }
+    .prog-card { background: #f8f8f8 !important; break-inside: avoid; }
+    .suivi-table th { background: #eee; }
+    .day-panel:last-child { page-break-after: auto; }
+  }
+
+  .print-btn {
+    position: fixed; bottom: 28px; right: 28px;
+    background: var(--accent); color: #fff;
+    border: none; border-radius: 100px;
+    padding: 12px 22px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 4px 24px rgba(255,61,90,.4);
+    transition: transform .15s, box-shadow .15s;
+    z-index: 200;
+  }
+  .print-btn:hover { transform: scale(1.04); box-shadow: 0 6px 32px rgba(255,61,90,.5); }
+
+  @media print { .print-btn { display: none; } }
+
+  /* img error fallback */
+  img.error { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ═══ HERO ═══ -->
+<header class="hero">
+  <div class="hero-label">Programme personnalisé · Recomposition corporelle</div>
+  <h1 class="hero-title">PROGRAMME<br><span>MUSCULATION</span></h1>
+  <p class="hero-sub">Protection genoux &amp; tendons · Gain musculaire · Perte de gras · Explosivité progressive</p>
+  <div class="badges">
+    <span class="badge badge-red">🔥 Perte de gras</span>
+    <span class="badge badge-blue">💪 Maintien muscle</span>
+    <span class="badge badge-green">🦵 Genoux protégés</span>
+    <span class="badge badge-orange">⚡ Explosivité</span>
+  </div>
+  <div class="hero-meta">
+    <div class="meta-item"><span class="meta-val">4</span><span class="meta-lbl">Jours / semaine</span></div>
+    <div class="meta-item"><span class="meta-val">1h30</span><span class="meta-lbl">Par séance</span></div>
+    <div class="meta-item"><span class="meta-val">26</span><span class="meta-lbl">Exercices</span></div>
+  </div>
+</header>
+
+<!-- ═══ TABS ═══ -->
+<nav class="tabs">
+  <button class="tab active" onclick="showTab('j1',this)">Jour 1 — Upper Push/Pull</button>
+  <button class="tab" onclick="showTab('j2',this)">Jour 2 — Lower Genoux ♥</button>
+  <button class="tab" onclick="showTab('j3',this)">Jour 3 — Upper Variation</button>
+  <button class="tab" onclick="showTab('j4',this)">Jour 4 — Lower + Core</button>
+  <button class="tab" onclick="showTab('info',this)">Cardio &amp; Règles</button>
+  <button class="tab" onclick="showTab('suivi',this)">Suivi</button>
+</nav>
+
+<!-- ═══ CONTENT ═══ -->
+<main class="content">
+
+<!-- ── JOUR 1 ── -->
+<section class="day-panel active" id="j1">
+  <div class="day-header">
+    <div class="day-num">01</div>
+    <div class="day-info">
+      <div class="day-title">UPPER BODY</div>
+      <div class="day-subtitle">Push + Pull — Poitrine · Dos · Épaules · Bras</div>
+    </div>
+  </div>
+  <div class="ex-grid" id="grid-j1"></div>
+</section>
+
+<!-- ── JOUR 2 ── -->
+<section class="day-panel" id="j2">
+  <div class="day-header">
+    <div class="day-num">02</div>
+    <div class="day-info">
+      <div class="day-title">LOWER BODY</div>
+      <div class="day-subtitle">Genoux Friendly — Quadris · Ischios · Fessiers · Mollets</div>
+    </div>
+  </div>
+  <div class="ex-grid" id="grid-j2"></div>
+</section>
+
+<!-- ── JOUR 3 ── -->
+<section class="day-panel" id="j3">
+  <div class="day-header">
+    <div class="day-num">03</div>
+    <div class="day-info">
+      <div class="day-title">UPPER BODY</div>
+      <div class="day-subtitle">Variation + Dos — Rowing · Chest Machine · Face Pull</div>
+    </div>
+  </div>
+  <div class="ex-grid" id="grid-j3"></div>
+</section>
+
+<!-- ── JOUR 4 ── -->
+<section class="day-panel" id="j4">
+  <div class="day-header">
+    <div class="day-num">04</div>
+    <div class="day-info">
+      <div class="day-title">LOWER + CORE</div>
+      <div class="day-subtitle">Rehab + Stability — Step-ups · RDL · Gainage</div>
+    </div>
+  </div>
+  <div class="ex-grid" id="grid-j4"></div>
+</section>
+
+<!-- ── INFO ── -->
+<section class="day-panel" id="info">
+  <div class="day-header">
+    <div class="day-num">+</div>
+    <div class="day-info">
+      <div class="day-title">CARDIO &amp; RÈGLES</div>
+      <div class="day-subtitle">Cardio optionnel · Principes d'entraînement</div>
+    </div>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="info-card-title">🚴 Cardio — 2×/semaine</div>
+      <ul class="info-list">
+        <li>Vélo stationnaire : 30–40 min</li>
+        <li>Elliptique : 30–40 min</li>
+        <li>Pas de running pour l'instant (genoux)</li>
+        <li>Zone cible : 60–70% FC max</li>
+        <li>Idéal en fin de séance ou jour off</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <div class="info-card-title">⚠️ Règles importantes</div>
+      <ul class="info-list">
+        <li>Échauffement 8–10 min (vélo + mobilité genoux)</li>
+        <li>1–2 reps en réserve — jamais à l'échec total</li>
+        <li>Technique > poids, toujours</li>
+        <li>Douleur genou = STOP exercice immédiat</li>
+        <li>Récup 60–90 sec (isolé) / 2–3 min (polyarticulaire)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="margin-bottom:20px">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.06em;color:var(--text);margin-bottom:16px;">
+      PROGRESSION HEBDOMADAIRE <span style="color:var(--muted);font-size:14px;font-family:'DM Sans',sans-serif;letter-spacing:0"> — choisir 1 option</span>
+    </div>
+    <div class="prog-grid">
+      <div class="prog-card green">
+        <div class="prog-val">+1 REP<br>par série</div>
+        <div class="prog-desc">Volume progressif</div>
+      </div>
+      <div class="prog-card orange">
+        <div class="prog-val">+2,5 KG<br>au total</div>
+        <div class="prog-desc">Surcharge progressive</div>
+      </div>
+      <div class="prog-card blue">
+        <div class="prog-val">Meilleure<br>Exécution</div>
+        <div class="prog-desc">Qualité technique</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SUIVI ── -->
+<section class="day-panel" id="suivi">
+  <div class="day-header">
+    <div class="day-num">📋</div>
+    <div class="day-info">
+      <div class="day-title">SUIVI QUOTIDIEN</div>
+      <div class="day-subtitle">Poids · Sommeil · Douleur genou · Énergie</div>
+    </div>
+  </div>
+  <div class="suivi-table-wrap">
+    <table class="suivi-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Poids (kg)</th>
+          <th>Sommeil (h)</th>
+          <th>Douleur genou /10</th>
+          <th>Séance faite</th>
+          <th>Énergie /10</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>—</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>—</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>—</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>—</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>—</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>—</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>—</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>—</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>—</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>—</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <span>Programme personnalisé · Recomposition corporelle · Protection genoux &amp; tendons</span>
+  <span style="color:var(--accent)">Progression semaine par semaine</span>
+</footer>
+
+<button class="print-btn" onclick="window.print()">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+  Imprimer / PDF
+</button>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const DAYS = {
+  j1: [
+    { name:"Développé couché haltères",           sets:"4 × 8–12 reps",  kw:"dumbbell bench press",    img:"https://weighttraining.guide/wp-content/uploads/2016/10/Dumbbell-Bench-Press-resized.png" },
+    { name:"Tirage horizontal poulie (cable row)", sets:"4 × 10–12 reps", kw:"seated cable row",        img:"https://fitnessvolt.com/wp-content/uploads/2019/02/seated-cable-row.jpg" },
+    { name:"Développé incliné haltères",           sets:"3 × 8–12 reps",  kw:"incline dumbbell press",  img:"https://weighttraining.guide/wp-content/uploads/2016/10/Incline-Dumbbell-Bench-Press-resized.png" },
+    { name:"Lat pulldown (tirage vertical)",       sets:"3 × 10–12 reps", kw:"lat pulldown wide grip",  img:"https://weighttraining.guide/wp-content/uploads/2016/10/Wide-Grip-Lat-Pulldown-resized.png" },
+    { name:"Élévations latérales épaules",         sets:"3 × 15–20 reps", kw:"lateral raises dumbbells",img:"https://weighttraining.guide/wp-content/uploads/2016/10/Dumbbell-Lateral-Raise-resized.png" },
+    { name:"Curl biceps haltères",                 sets:"3 × 10–12 reps", kw:"dumbbell bicep curl",     img:"https://weighttraining.guide/wp-content/uploads/2016/10/Dumbbell-Bicep-Curl-resized.png" },
+    { name:"Triceps poulie corde",                 sets:"3 × 12–15 reps", kw:"triceps rope pushdown",   img:"https://fitnessvolt.com/wp-content/uploads/2020/05/Tricep-Rope-Pushdown.jpg" },
+  ],
+  j2: [
+    { name:"Leg press (contrôlé, pas lourd)",   sets:"4 × 10–12 reps",  kw:"leg press machine",               img:"https://www.mirafit.co.uk/media/magefan_blog/Using_the_leg_press.jpg" },
+    { name:"Leg curl (ischios)",                sets:"4 × 10–12 reps",  kw:"lying leg curl machine",          img:"https://athlemove.com/wp-content/uploads/2022/01/machine-lying-leg-curl.jpg" },
+    { name:"Bulgarian split squat (léger)",     sets:"3 × 8 reps/jambe",kw:"bulgarian split squat dumbbells", img:"https://weighttraining.guide/wp-content/uploads/2016/10/Dumbbell-Bulgarian-Split-Squat-resized.png" },
+    { name:"Hip thrust",                        sets:"4 × 10–12 reps",  kw:"barbell hip thrust",              img:"https://weighttraining.guide/wp-content/uploads/2016/10/Barbell-Hip-Thrust-resized.png" },
+    { name:"Mollets debout",                    sets:"4 × 15–20 reps",  kw:"standing calf raise",             img:"https://weighttraining.guide/wp-content/uploads/2016/10/Standing-Calf-Raise-resized.png" },
+    { name:"Wall sit (isométrie genoux)",        sets:"3 × 30–60 sec",   kw:"wall sit exercise",               img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/05/wall-sit-muscles-worked.jpg" },
+  ],
+  j3: [
+    { name:"Rowing barre ou machine",        sets:"4 × 8–12 reps",  kw:"barbell row",             img:"https://weighttraining.guide/wp-content/uploads/2016/10/Bent-Over-Barbell-Row-resized.png" },
+    { name:"Chest press machine",            sets:"4 × 10–12 reps", kw:"machine chest press",     img:"https://weighttraining.guide/wp-content/uploads/2016/10/Machine-Chest-Press-resized.png" },
+    { name:"Tirage vertical prise serrée",   sets:"3 × 10–12 reps", kw:"close grip lat pulldown", img:"https://weighttraining.guide/wp-content/uploads/2016/10/Close-Neutral-Grip-Lat-Pull-Down-resized.png" },
+    { name:"Face pull (arrière épaules)",    sets:"3 × 15–20 reps", kw:"face pull cable",         img:"https://weighttraining.guide/wp-content/uploads/2016/10/Cable-Face-Pull-resized.png" },
+    { name:"Élévations latérales",           sets:"3 × 15–20 reps", kw:"lateral raise",           img:"https://weighttraining.guide/wp-content/uploads/2016/10/Dumbbell-Lateral-Raise-resized.png" },
+    { name:"Curl marteau",                   sets:"3 × 10–12 reps", kw:"hammer curl dumbbells",   img:"https://weighttraining.guide/wp-content/uploads/2016/10/Dumbbell-Hammer-Curl-resized.png" },
+    { name:"Dips assistés",                  sets:"3 × 8–12 reps",  kw:"assisted dips machine",   img:"https://www.inspireusafoundation.org/wp-content/uploads/2022/09/assisted-dip-machine.jpg" },
+  ],
+  j4: [
+    { name:"Step-ups (box basse)",           sets:"3 × 10/jambe",  kw:"step up dumbbells",             img:"https://fitnessvolt.com/wp-content/uploads/2021/12/Dumbbell-Step-Up.jpg" },
+    { name:"Leg extension léger (contrôle)", sets:"3 × 12–15 reps",kw:"leg extension machine",         img:"https://weighttraining.guide/wp-content/uploads/2016/10/Leg-Extensions-resized.png" },
+    { name:"Romanian deadlift (ischios)",    sets:"4 × 8–12 reps", kw:"romanian deadlift dumbbells",   img:"https://weighttraining.guide/wp-content/uploads/2016/10/Dumbbell-Romanian-Deadlift-resized.png" },
+    { name:"Glute bridge",                   sets:"3 × 12–15 reps",kw:"glute bridge exercise",         img:"https://weighttraining.guide/wp-content/uploads/2016/10/Glute-Bridge-resized.png" },
+    { name:"Mollets assis",                  sets:"4 × 15–20 reps",kw:"seated calf raise",             img:"https://weighttraining.guide/wp-content/uploads/2016/10/Seated-Calf-Raise-resized.png" },
+    { name:"Gainage (planche)",              sets:"3 × 45–60 sec", kw:"plank exercise",                img:"https://weighttraining.guide/wp-content/uploads/2016/10/Plank-resized.png" },
+  ],
+};
+
+function buildGrid(dayKey) {
+  const grid = document.getElementById('grid-' + dayKey);
+  if (!grid || grid.children.length) return;
+  DAYS[dayKey].forEach((ex, i) => {
+    const card = document.createElement('div');
+    card.className = 'ex-card';
+    card.innerHTML = `
+      <div class="ex-img-wrap">
+        <span class="ex-num-badge">${i+1}</span>
+        <img src="${ex.img}" alt="${ex.name}" loading="lazy"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="ex-img-fallback" style="display:none">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+          <span>Image non disponible</span>
+        </div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">${ex.name}</div>
+        <div class="ex-sets">${ex.sets}</div>
+        <div class="ex-keyword">${ex.kw}</div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ── TABS ──────────────────────────────────────────────────────────────────────
+function showTab(id, btn) {
+  document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if (['j1','j2','j3','j4'].includes(id)) buildGrid(id);
+}
+
+// pre-build jour 1 on load
+buildGrid('j1');
+</script>
+</body>
+</html>
